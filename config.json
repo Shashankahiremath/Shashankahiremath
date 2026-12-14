@@ -1,0 +1,40 @@
+{
+  "username": "Shashankahiremath",
+  "tagline": "DEVELOPER & BUILDER",
+  "first_name": "SHASHANK",
+  "last_name": "HIREMATH",
+  "bio_line_1": "Building projects and learning something new every day.",
+  "bio_line_2": "Exploring code, problem solving, and open source.",
+  "link_text": "github.com/Shashankahiremath",
+  "link_url": "https://github.com/Shashankahiremath",
+  "background_image": "assets/luffy-gear5.jpg",
+  "palette": {
+    "name": "Void & Neon Purple",
+    "phrase": "in purple",
+    "bg": "#09090B",
+    "ink": "#FAFAFA",
+    "muted": "#A1A1AA",
+    "border": "#2E1065",
+    "cell_empty": "#18181B",
+    "accent": "#A855F7",
+    "shades": ["#3B0764", "#6B21A8", "#9333EA", "#A855F7"],
+    "bar_inactive": "#3F3F46"
+  },
+  "ascii_art": [
+    "          .::---====---::.          ",
+    "       .::----------------::.       ",
+    "     .::----:::......:::----::.     ",
+    "    .:----::.   .::.   .::----:.    ",
+    "   .:---::.    ::::::    .::---:.   ",
+    "  .:---:.     .::::::.     .:---:.  ",
+    "  :---:.   ..  '::::'  ..   .:---:  ",
+    "  :---:   ::::.  ''  .::::   :---:  ",
+    "  :---:.  '::::'    '::::'  .:---:  ",
+    "  ':---:.                  .:---:'  ",
+    "   ':---::.    .::::.    .::---:'   ",
+    "    ':----::..::::::::..::----:'    ",
+    "     '::--------------------::'     ",
+    "       '::----------------::'       ",
+    "          '::---====---::'          "
+  ]
+}

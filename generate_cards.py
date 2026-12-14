@@ -164,8 +164,8 @@ def render_hero_svg(cfg: dict) -> str:
             b64 = base64.b64encode(bg_path.read_bytes()).decode("ascii")
             bg_image_layer = (
                 f'<image href="data:image/jpeg;base64,{b64}" '
-                f'x="340" y="-85" width="540" height="520" '
-                f'preserveAspectRatio="xMidYMin slice" opacity="0.78"/>'
+                f'x="260" y="0" width="620" height="348" '
+                f'preserveAspectRatio="xMidYMid slice" opacity="0.86"/>'
             )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="880" height="300" viewBox="0 0 880 300" role="img" aria-label="{first_name} {last_name} GitHub Profile">

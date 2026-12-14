@@ -78,9 +78,7 @@ def fetch_github_contributions(username: str, token: str | None) -> list[dict]:
 
 
 def build_fallback_calendar() -> list[dict]:
-    """Fallback 53-week calendar anchored to today with the observed Nov 2026 contribution."""
     today = datetime.date.today()
-    # Align start to Sunday 52 weeks ago
     start = today - datetime.timedelta(days=today.weekday() + 1 + 52 * 7)
     if today.weekday() == 6:
         start = today - datetime.timedelta(days=52 * 7)
@@ -113,12 +111,10 @@ def compute_stats(days: list[dict]) -> dict:
         if d["count"] > 0:
             current_streak += 1
         elif d["date"] == datetime.date.today().isoformat():
-            # Allow today to be 0 without breaking yesterday's streak
             continue
         else:
             break
 
-    # Aggregate last 12 months
     monthly_counts: dict[tuple[int, int], int] = {}
     for d in days:
         dt = datetime.date.fromisoformat(d["date"])
@@ -164,8 +160,8 @@ def render_hero_svg(cfg: dict) -> str:
             b64 = base64.b64encode(bg_path.read_bytes()).decode("ascii")
             bg_image_layer = (
                 f'<image href="data:image/jpeg;base64,{b64}" '
-                f'x="260" y="0" width="620" height="348" '
-                f'preserveAspectRatio="xMidYMid slice" opacity="0.86"/>'
+                f'x="380" y="0" width="500" height="300" '
+                f'preserveAspectRatio="xMidYMid slice" mask="url(#heroImgMask)"/>'
             )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="880" height="300" viewBox="0 0 880 300" role="img" aria-label="{first_name} {last_name} GitHub Profile">
@@ -173,15 +169,31 @@ def render_hero_svg(cfg: dict) -> str:
     <clipPath id="heroClip">
       <rect width="880" height="300" rx="12"/>
     </clipPath>
+    <linearGradient id="maskHoriz" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000000"/>
+      <stop offset="44%" stop-color="#000000"/>
+      <stop offset="66%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="maskVert" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="80%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <mask id="heroImgMask">
+      <rect width="880" height="300" fill="url(#maskHoriz)"/>
+      <rect width="880" height="300" fill="url(#maskVert)" style="mix-blend-mode:multiply"/>
+    </mask>
     <linearGradient id="heroScrim" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0%" stop-color="{p['bg']}" stop-opacity="1"/>
-      <stop offset="48%" stop-color="{p['bg']}" stop-opacity="0.94"/>
-      <stop offset="72%" stop-color="{p['bg']}" stop-opacity="0.45"/>
-      <stop offset="100%" stop-color="{p['bg']}" stop-opacity="0.25"/>
+      <stop offset="46%" stop-color="{p['bg']}" stop-opacity="0.94"/>
+      <stop offset="68%" stop-color="{p['bg']}" stop-opacity="0.22"/>
+      <stop offset="88%" stop-color="{p['bg']}" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="{p['bg']}" stop-opacity="0.12"/>
     </linearGradient>
     <linearGradient id="bottomFade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="70%" stop-color="{p['bg']}" stop-opacity="0"/>
-      <stop offset="100%" stop-color="{p['bg']}" stop-opacity="0.75"/>
+      <stop offset="78%" stop-color="{p['bg']}" stop-opacity="0"/>
+      <stop offset="100%" stop-color="{p['bg']}" stop-opacity="0.82"/>
     </linearGradient>
   </defs>
 
@@ -193,19 +205,15 @@ def render_hero_svg(cfg: dict) -> str:
   </g>
   <rect width="880" height="300" rx="12" fill="none" stroke="{p['border']}" stroke-width="1.5"/>
 
-  <!-- Tagline -->
   <circle cx="44" cy="48" r="4.5" fill="{p['accent']}"/>
   <text x="58" y="52" fill="{p['muted']}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.8">{tagline}</text>
 
-  <!-- Display Name -->
   <text x="40" y="122" fill="{p['ink']}" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-weight="400" letter-spacing="-0.5">{first_name}</text>
   <text x="40" y="180" fill="{p['ink']}" font-family="Georgia, 'Times New Roman', serif" font-size="56" font-style="italic" font-weight="400" letter-spacing="-0.5">{last_name}</text>
 
-  <!-- Bio -->
-  <text x="42" y="218" fill="{p['ink']}" fill-opacity="0.88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">{bio1}</text>
-  <text x="42" y="238" fill="{p['ink']}" fill-opacity="0.88" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">{bio2}</text>
+  <text x="42" y="218" fill="{p['ink']}" fill-opacity="0.90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">{bio1}</text>
+  <text x="42" y="238" fill="{p['ink']}" fill-opacity="0.90" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">{bio2}</text>
 
-  <!-- Link -->
   <a href="{link_url}" target="_blank">
     <text x="42" y="270" fill="{p['accent']}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">{link_text} &#x2197;</text>
   </a>
@@ -213,13 +221,133 @@ def render_hero_svg(cfg: dict) -> str:
 """
 
 
+def render_bio_svg(cfg: dict) -> str:
+    p = cfg["palette"]
+    bg_image_layer = ""
+    bg_rel = cfg.get("background_image")
+    if bg_rel:
+        bg_path = ROOT / bg_rel
+        if bg_path.exists():
+            b64 = base64.b64encode(bg_path.read_bytes()).decode("ascii")
+            bg_image_layer = (
+                f'<image href="data:image/jpeg;base64,{b64}" '
+                f'x="380" y="0" width="500" height="532" '
+                f'preserveAspectRatio="xMidYMid slice" mask="url(#bioImgMask)"/>'
+            )
+
+    about_items = [
+        "Currently working on developing our own website from scratch.",
+        "Looking to collaborate on exciting web development projects.",
+        "Focused on improving website development and coding skills.",
+        "Learning web development and exploring new technologies.",
+        "Ask us about our website project and web development.",
+        "Fun fact: A team of passionate learners building our own site!",
+    ]
+    edu_items = [
+        ("College:", "Anuvartik Mirji Bhartesh Engineering"),
+        ("Course:", "Computer Science and Engineering (CSE)"),
+        ("Year:", "2nd Year in Engineering"),
+        ("Focus:", "Programming, data structures, and web development."),
+    ]
+
+    about_svg = []
+    for idx, text in enumerate(about_items):
+        y = 132 + idx * 27
+        about_svg.append(
+            f'<circle cx="46" cy="{y - 4}" r="3" fill="{p["accent"]}"/>'
+            f'<text x="60" y="{y}" fill="{p["ink"]}" fill-opacity="0.94" '
+            f'font-family="-apple-system, BlinkMacSystemFont, \'Segoe UI\', Helvetica, Arial, sans-serif" '
+            f'font-size="14">{html.escape(text)}</text>'
+        )
+
+    edu_svg = []
+    for idx, (label, val) in enumerate(edu_items):
+        y = 378 + idx * 27
+        edu_svg.append(
+            f'<circle cx="46" cy="{y - 4}" r="3" fill="{p["accent"]}"/>'
+            f'<text x="60" y="{y}" fill="{p["ink"]}" fill-opacity="0.94" '
+            f'font-family="-apple-system, BlinkMacSystemFont, \'Segoe UI\', Helvetica, Arial, sans-serif" '
+            f'font-size="14"><tspan font-weight="600" fill="{p["ink"]}">{html.escape(label)}</tspan> {html.escape(val)}</text>'
+        )
+
+    alt_text = html.escape(cfg.get("alt_link_text", "github.com/leodass12339-gif"))
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="880" height="532" viewBox="0 0 880 532" role="img" aria-label="About and Education">
+  <defs>
+    <clipPath id="bioClip">
+      <rect width="880" height="532" rx="12"/>
+    </clipPath>
+    <linearGradient id="bioMaskHoriz" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#000000"/>
+      <stop offset="44%" stop-color="#000000"/>
+      <stop offset="68%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <mask id="bioImgMask">
+      <rect width="880" height="532" fill="url(#bioMaskHoriz)"/>
+    </mask>
+    <linearGradient id="bioScrim" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="{p['bg']}" stop-opacity="1"/>
+      <stop offset="50%" stop-color="{p['bg']}" stop-opacity="0.96"/>
+      <stop offset="68%" stop-color="{p['bg']}" stop-opacity="0.34"/>
+      <stop offset="86%" stop-color="{p['bg']}" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="{p['bg']}" stop-opacity="0.18"/>
+    </linearGradient>
+    <linearGradient id="bioVignette" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="{p['bg']}" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="{p['bg']}" stop-opacity="0"/>
+      <stop offset="100%" stop-color="{p['bg']}" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#bioClip)">
+    <rect width="880" height="532" fill="{p['bg']}"/>
+    {bg_image_layer}
+    <rect width="880" height="532" fill="url(#bioScrim)"/>
+    <rect width="880" height="532" fill="url(#bioVignette)"/>
+  </g>
+  <rect width="880" height="532" rx="12" fill="none" stroke="{p['border']}" stroke-width="1.5"/>
+
+  <circle cx="46" cy="44" r="4.5" fill="{p['accent']}"/>
+  <text x="60" y="48" fill="{p['muted']}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.8">WELCOME TO MY DIGITAL WORLD</text>
+
+  <text x="42" y="92" fill="{p['ink']}" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="400">
+    Code. Create. <tspan fill="{p['accent']}" font-style="italic">Innovate.</tspan>
+  </text>
+
+  {"".join(about_svg)}
+
+  <line x1="42" y1="304" x2="838" y2="304" stroke="{p['border']}" stroke-width="1"/>
+
+  <text x="42" y="344" fill="{p['ink']}" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="400">
+    Education <tspan fill="{p['accent']}" font-style="italic">&amp; Focus</tspan>
+  </text>
+
+  {"".join(edu_svg)}
+
+  <circle cx="46" cy="482" r="3" fill="{p['accent']}"/>
+  <text x="60" y="486" fill="{p['accent']}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13">Alternate GitHub: {alt_text} &#x2197;</text>
+</svg>
+"""
+
+
+def render_alt_link_svg(cfg: dict) -> str:
+    p = cfg["palette"]
+    alt_text = html.escape(cfg.get("alt_link_text", "github.com/leodass12339-gif"))
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="880" height="58" viewBox="0 0 880 58" role="img" aria-label="Alternate GitHub Account">
+  <rect width="880" height="58" rx="12" fill="{p['bg']}" stroke="{p['border']}" stroke-width="1.5"/>
+  <circle cx="46" cy="29" r="4.5" fill="{p['accent']}"/>
+  <text x="62" y="33" fill="{p['muted']}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="1.4">ALTERNATE GITHUB ACCOUNT</text>
+  <text x="838" y="34" text-anchor="end" fill="{p['accent']}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600">{alt_text} &#x2197;</text>
+</svg>
+"""
+
+
 def render_heatmap_svg(cfg: dict, days: list[dict]) -> str:
     p = cfg["palette"]
-    # Group into weeks of 7 (Sunday..Saturday)
     weeks: list[list[dict | None]] = []
     if days:
         first_dt = datetime.date.fromisoformat(days[0]["date"])
-        # Python weekday(): Mon=0..Sun=6 -> Sun=0..Sat=6
         pad_start = (first_dt.weekday() + 1) % 7
         padded: list[dict | None] = [None] * pad_start + days
         for i in range(0, len(padded), 7):
@@ -242,7 +370,6 @@ def render_heatmap_svg(cfg: dict, days: list[dict]) -> str:
 
     for w_idx, week in enumerate(weeks):
         x = origin_x + w_idx * step
-        # Month label on first week containing a new month
         for d in week:
             if d is not None:
                 dt = datetime.date.fromisoformat(d["date"])
@@ -264,7 +391,6 @@ def render_heatmap_svg(cfg: dict, days: list[dict]) -> str:
                 f'<title>{d["date"]}: {d["count"]} contributions</title></rect>'
             )
 
-    # Legend
     legend_x = 708
     legend_y = 204
     legend_rects = [f'<rect x="{legend_x}" y="{legend_y}" width="11" height="11" rx="2.5" fill="{p["cell_empty"]}"/>']
@@ -277,7 +403,7 @@ def render_heatmap_svg(cfg: dict, days: list[dict]) -> str:
   <rect width="880" height="232" rx="12" fill="{p['bg']}" stroke="{p['border']}" stroke-width="1.5"/>
 
   <text x="42" y="42" fill="{p['ink']}" font-family="Georgia, 'Times New Roman', serif" font-size="24">
-    Every day, <tspan fill="{p['accent']}" font-style="italic">{html.escape(p.get('phrase', 'in purple'))}</tspan>
+    Every day, <tspan fill="{p['accent']}" font-style="italic">{html.escape(p.get('phrase', 'in spidey red'))}</tspan>
   </text>
   <text x="838" y="40" text-anchor="end" fill="{p['muted']}" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" letter-spacing="1.2">REFRESHED EVERY 3H</text>
 
@@ -336,7 +462,6 @@ def render_activity_svg(cfg: dict, stats: dict) -> str:
 
   {"".join(bars_svg)}
 
-  <!-- Right Stats Column -->
   <line x1="600" y1="34" x2="600" y2="214" stroke="{p['border']}" stroke-width="1"/>
 
   <text x="634" y="64" fill="{p['ink']}" font-family="Georgia, 'Times New Roman', serif" font-size="28">{stats['current_streak']} <tspan font-style="italic">days</tspan></text>
@@ -359,9 +484,11 @@ def main() -> None:
     stats = compute_stats(days)
 
     (CARDS_DIR / "hero.svg").write_text(render_hero_svg(cfg), encoding="utf-8")
+    (CARDS_DIR / "bio.svg").write_text(render_bio_svg(cfg), encoding="utf-8")
+    (CARDS_DIR / "alt-link.svg").write_text(render_alt_link_svg(cfg), encoding="utf-8")
     (CARDS_DIR / "heatmap.svg").write_text(render_heatmap_svg(cfg, days), encoding="utf-8")
     (CARDS_DIR / "activity.svg").write_text(render_activity_svg(cfg, stats), encoding="utf-8")
-    print(f"Generated 3 SVG cards in {CARDS_DIR} (total={stats['total']}, active={stats['active_days']})")
+    print(f"Generated 5 SVG cards in {CARDS_DIR} (total={stats['total']}, active={stats['active_days']})")
 
 
 if __name__ == "__main__":
